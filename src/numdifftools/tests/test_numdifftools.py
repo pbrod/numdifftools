@@ -438,6 +438,17 @@ class TestGradient:
         assert_allclose(res.estimate, 743.87633380824832)
 
     @staticmethod
+    @pytest.mark.parametrize("scale", [1.0, 1e200, 1e-200])
+    def test_directional_diff_is_invariant_to_direction_scale(scale):
+        def quadratic(x):
+            return x[0] ** 2 + x[1] ** 2
+
+        direction = scale * np.array([3.0, -4.0])
+        result = nd.directionaldiff(quadratic, [2.0, 1.0], direction)
+        # At (2, 1), [4, 2] dot [3/5, -4/5] equals 4/5.
+        assert_allclose(result, 0.8)
+
+    @staticmethod
     def test_gradient_fulloutput():
         """Fix issue#52:
 
