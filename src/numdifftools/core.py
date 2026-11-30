@@ -428,10 +428,15 @@ def directionaldiff(
     Gradient
     """
     x0 = np.asarray(x0)
-    vec = np.asarray(vec)
-    _raise_if_not(x0.size == vec.size, "vec and x0 must be the same shapes")
-    vec = np.reshape(vec / np.linalg.norm(vec.ravel()), x0.shape)
-    return Derivative(lambda t: f(x0 + t * vec), **options)(0)
+    direction: Array = np.asarray(vec)
+    _raise_if_not(x0.size == direction.size, "vec and x0 must be the same shapes")
+    if np.issubdtype(direction.dtype, np.floating):
+        # Scale before the norm squares the components.
+        scale = np.max(np.abs(direction), initial=0)
+        if 0 < scale < np.inf:
+            direction = direction / scale
+    direction = np.reshape(direction / np.linalg.norm(direction.ravel()), x0.shape)
+    return Derivative(lambda t: f(x0 + t * direction), **options)(0)
 
 
 class Jacobian(Derivative):
