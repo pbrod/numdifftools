@@ -258,10 +258,11 @@ class Derivative(_Limit):
         if callable(step):
             return step
 
-        if step is None and self.method not in {"complex", "multicomplex"}:
+        if step is None:
+            if self.method in {"complex", "multicomplex"}:
+                return MinStepGenerator(**options)
             return MaxStepGenerator(**options)
-        if "step_nom" not in options and step is not None:
-            options["step_nom"] = 1.0
+        options.setdefault("step_nom", 1.0)
         return MinStepGenerator(base_step=step, **options)
 
     def _set_derivative(self) -> None:

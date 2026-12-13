@@ -216,6 +216,14 @@ class TestDerivative:
                 assert_allclose(val, 0, atol=1e-13)
 
     @staticmethod
+    @pytest.mark.parametrize("method", ["central", "complex", "multicomplex"])
+    def test_derivative_with_base_step(method):
+        derivative = nd.Derivative(np.square, method=method, base_step=1e-3)
+        assert isinstance(derivative.step, nd.MinStepGenerator)
+        assert_allclose(derivative.step.base_step, 1e-3)
+        assert_allclose(derivative(1.0), 2.0)
+
+    @staticmethod
     def test_derivative_cube():
         """Test for Issue 7"""
 
