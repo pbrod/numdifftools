@@ -9,6 +9,23 @@ from scipy.optimize._numdiff import approx_derivative
 from numdifftools._typing import Array, FunctionLike
 
 
+def _one_sided_step(x: Array, f0: Array, step: float | ArrayLike | None, direction: int) -> Array:
+    """
+    Absolute step pointing forwards (direction=1) or backwards (direction=-1).
+
+    SciPy's "2-point" scheme otherwise takes the direction from the sign of x.
+    """
+    # as in SciPy, the least precise of x and f(x) determines the default step
+    eps = max(np.finfo(v.dtype).eps for v in (x, f0, np.float64(0)) if np.issubdtype(v.dtype, np.inexact))
+    default = eps**0.5 * np.maximum(1.0, np.abs(x))
+    if step is None:
+        return direction * default
+    # Relative step, as for the other methods. SciPy casts it to the precision of x,
+    # so the zero-difference check has to be made in that precision.
+    h = np.abs(np.asarray(step) * x).astype(np.finfo(x.dtype).dtype)
+    return direction * np.where((x + h) - x == 0, default, h)
+
+
 class _Common:
     fun: FunctionLike | None
     step: float | ArrayLike | None
@@ -47,7 +64,7 @@ class Jacobian(_Common):
         x * _EPS for method==`complex`
         x * _EPS**(1/2) for method==`forward`
         x * _EPS**(1/3) for method==`central`.
-    method : {'central', 'complex', 'forward'}
+    method : {'central', 'complex', 'forward', 'backward'}
         defines the method used in the approximation.
 
     Examples
@@ -105,6 +122,15 @@ class Jacobian(_Common):
             "bounds": self.bounds,
             "sparsity": self.sparsity,
         }
+        if self.method in ("forward", "backward"):
+            direction = 1 if self.method == "forward" else -1
+            options["rel_step"] = None
+            if not np.issubdtype(x.dtype, np.inexact):
+                x = x.astype(float)
+            assert self.fun is not None
+            f0 = np.atleast_1d(self.fun(x, *args, **kwds))
+            options["f0"] = f0  # so that SciPy does not evaluate it again
+            options["abs_step"] = _one_sided_step(x, f0, self.step, direction)
         assert self.fun is not None
         grad = approx_derivative(self.fun, x, **options)
 
@@ -124,7 +150,7 @@ class Gradient(Jacobian):
         x * _EPS for method==`complex`
         x * _EPS**(1/2) for method==`forward`
         x * _EPS**(1/3) for method==`central`.
-    method : {'central', 'complex', 'forward'}
+    method : {'central', 'complex', 'forward', 'backward'}
         defines the method used in the approximation.
 
     Examples

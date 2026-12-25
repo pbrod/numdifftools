@@ -135,3 +135,35 @@ class TestGradient:
             dfun = nd.Gradient(fun, method=method)
             d = dfun([1, 2, 3])
             assert_allclose(d, dtrue)
+
+    @staticmethod
+    @pytest.mark.parametrize("step", [None, 1e-7])
+    @pytest.mark.parametrize("x", [-1e-12, 0.0, 1e-12])
+    def test_one_sided_direction_does_not_depend_on_sign_of_x(x, step):
+        def fun(z):
+            return np.abs(z[0] - x)
+
+        forward = nd.Gradient(fun, step=step, method="forward")([x])
+        backward = nd.Gradient(fun, step=step, method="backward")([x])
+
+        assert_allclose(forward, 1.0)
+        assert_allclose(backward, -1.0)
+
+    @staticmethod
+    @pytest.mark.parametrize("method", ["forward", "backward"])
+    def test_one_sided_with_float32_output(method):
+        def fun(x):
+            return np.float32(3 * x[0] ** 2)
+
+        d = nd.Gradient(fun, method=method)([2.0])
+
+        assert_allclose(d, 12.0, rtol=1e-2)
+
+    @staticmethod
+    @pytest.mark.parametrize("method", ["forward", "backward"])
+    def test_one_sided_step_below_resolution_of_float32_x(method):
+        x = np.array([2.0], dtype=np.float32)
+
+        d = nd.Gradient(lambda z: z[0] ** 2 * 3, step=1e-9, method=method)(x)
+
+        assert_allclose(d, 12.0, rtol=1e-2)
