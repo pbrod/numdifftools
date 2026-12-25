@@ -243,7 +243,7 @@ class _Common:
 
     @method.setter
     def method(self, method: str) -> None:
-        self._metod = method
+        self._method = method
         callable_ = self._callables.get(method, None)
         if callable_ is not None:
             self._derivative_nonzero_order = callable_

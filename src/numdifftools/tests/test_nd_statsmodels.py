@@ -165,3 +165,13 @@ class TestGradient:
             dfun = nd.Gradient(fun, method=method)
             d = dfun([1, 2, 3])
             assert_allclose(d, dtrue, atol=1e-8)
+
+    @staticmethod
+    @pytest.mark.parametrize("method", ["forward", "central", "complex", "backward"])
+    def test_method_and_order_are_readable(method):
+        dfun = nd.Gradient(np.sum, method=method)
+        order = 1 if method in ("forward", "backward") else 2
+
+        assert dfun.method == method
+        assert dfun.order == order
+        assert nd.Gradient(np.sum, method=method, order=order).order == order
