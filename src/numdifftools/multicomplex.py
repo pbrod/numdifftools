@@ -391,9 +391,10 @@ class Bicomplex:
     def _arg_c(z1: Array, z2: Array) -> Array:
         sign = np.where((z1.real == 0) * (z2.real == 0), 0, np.where(0 <= z2.real, 1, -1))
         # clip to avoid nans for complex args
-        arg = z2 / (z1 + _TINY).clip(min=-1e150, max=1e150)
-        arg_c = np.arctan(arg) + sign * np.pi * (z1.real <= 0)
-        return arg_c
+        vertical = (z1 == 0) & (z2.imag == 0) & (z2.real != 0)
+        denominator = np.where(vertical, 1, (z1 + _TINY).clip(min=-1e150, max=1e150))
+        arg_c = np.arctan(z2 / denominator) + sign * np.pi * (z1.real <= 0)
+        return np.where(vertical, np.copysign(np.pi / 2, z2.real), arg_c)
 
     def arg_c1p(self) -> Array:
         z1, z2 = 1 + self.z1, self.z2

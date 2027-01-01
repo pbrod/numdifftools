@@ -248,6 +248,11 @@ class TestBicomplex:
         assert_array_equal(z2.z1, np.cos(z1.z1))
 
     @staticmethod
+    def test_arg_c_vertical_axis():
+        z = Bicomplex(0, [1, -1])
+        assert_allclose(z.arg_c(), [np.pi / 2, -np.pi / 2])
+
+    @staticmethod
     def test_arg_c():
         z1 = Bicomplex(np.linspace(0, np.pi, 5), 0)
         z2 = z1.arg_c()
