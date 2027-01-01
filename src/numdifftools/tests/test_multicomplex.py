@@ -242,6 +242,14 @@ class TestBicomplex:
         assert_array_equal(z3.z2, z4.z2)
 
     @staticmethod
+    def test_logaddexp_large_gaps():
+        left = Bicomplex([1, 1200], 0)
+        right = Bicomplex([1200, 1], 0)
+        for result in (left.logaddexp(right), left.logaddexp2(right)):
+            assert_allclose(result.z1, [1200, 1200])
+            assert_allclose(result.z2, [0, 0])
+
+    @staticmethod
     def test_cos():
         z1 = Bicomplex(np.linspace(0, np.pi, 5), 0)
         z2 = z1.cos()  # np.cos(z1)
