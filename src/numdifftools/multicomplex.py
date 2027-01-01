@@ -271,9 +271,11 @@ class Bicomplex:
 
     def dot(self, other: Any) -> Bicomplex:
         other = self._coerce(other)
-        if self.size == 1 or other.size == 1:
-            return self * other
-        return self.mat2bicomp(self.asarray(self).dot(self.asarray(other).T))
+        # Contract the original axes and use j**2 = -1 for the second coefficients.
+        return Bicomplex(
+            np.dot(self.z1, other.z1) - np.dot(self.z2, other.z2),
+            np.dot(self.z1, other.z2) + np.dot(self.z2, other.z1),
+        )
 
     def logaddexp(self, other: Any) -> Bicomplex:
         other = self._coerce(other)

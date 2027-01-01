@@ -233,6 +233,14 @@ class TestBicomplex:
         assert_allclose(z3.z2, z4.z2)
 
     @staticmethod
+    def test_dot_matrix_order():
+        left = Bicomplex([[1, 2], [3, 4]], 0)
+        right = Bicomplex([[5, 6], [7, 8]], 0)
+        product = left.dot(right)
+        assert_array_equal(product.z1, [[19, 22], [43, 50]])
+        assert_array_equal(product.z2, np.zeros((2, 2)))
+
+    @staticmethod
     def test_dot():
         z1 = Bicomplex(1, 2)
         z2 = Bicomplex(3, 4)
