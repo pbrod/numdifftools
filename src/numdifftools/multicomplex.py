@@ -275,13 +275,21 @@ class Bicomplex:
             return self * other
         return self.mat2bicomp(self.asarray(self).dot(self.asarray(other).T))
 
-    def logaddexp(self, other: Any) -> Bicomplex:
+    def _ordered_terms(self, other: Any) -> tuple[Bicomplex, Bicomplex]:
         other = self._coerce(other)
-        return self + np.log1p(np.exp(other - self))
+        # A shared perturbation factors out. Keep the existing branch elsewhere.
+        first = (self.z1.real >= other.z1.real) | (self.z1.imag != other.z1.imag) | (self.z2 != other.z2)
+        upper = Bicomplex(np.where(first, self.z1, other.z1), np.where(first, self.z2, other.z2))
+        lower = Bicomplex(np.where(first, other.z1, self.z1), np.where(first, other.z2, self.z2))
+        return upper, lower
+
+    def logaddexp(self, other: Any) -> Bicomplex:
+        upper, lower = self._ordered_terms(other)
+        return upper + np.log1p(np.exp(lower - upper))
 
     def logaddexp2(self, other: Any) -> Bicomplex:
-        other = self._coerce(other)
-        return self + np.log2(1 + np.exp2(other - self))
+        upper, lower = self._ordered_terms(other)
+        return upper + np.log2(1 + np.exp2(lower - upper))
 
     def sin(self) -> Bicomplex:
         z1 = np.cosh(self.z2) * np.sin(self.z1)
