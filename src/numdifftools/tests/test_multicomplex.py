@@ -39,6 +39,11 @@ class TestBicomplex:
         z = Bicomplex(1, 2)
         assert z.shape == ()
 
+    def test_norm_extreme_scales(self):
+        scale = np.array([1e-180, 1e180])
+        z = Bicomplex(3 * scale, 4 * scale)
+        assert_allclose(z.norm() / scale, [5, 5])
+
     def test_norm(self):
         shape = (3, 3)
         t = np.arange(9).reshape(shape)
