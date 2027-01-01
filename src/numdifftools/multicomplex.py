@@ -117,7 +117,7 @@ class Bicomplex:
 
     def norm(self) -> Array:
         z1, z2 = self.z1, self.z2
-        return np.sqrt(z1.real**2 + z2.real**2 + z1.imag**2 + z2.imag**2)
+        return np.hypot(np.hypot(z1.real, z1.imag), np.hypot(z2.real, z2.imag))
 
     @property
     def real(self) -> Array:
