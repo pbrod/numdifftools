@@ -201,6 +201,12 @@ class TestBicomplex:
         assert_allclose(z3.z2, z1.z1 * z1.z2 + z1.z2 * z1.z1)
 
     @staticmethod
+    def test_division_integer_array():
+        result = Bicomplex(3, 4) / np.array([2, 3])
+        assert_allclose(result.z1, [1.5, 1])
+        assert_allclose(result.z2, [2, 4 / 3])
+
+    @staticmethod
     def test_division():
         z1 = Bicomplex(1, 2)
         z2 = Bicomplex(3, 4)

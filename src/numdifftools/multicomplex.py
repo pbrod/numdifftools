@@ -225,7 +225,7 @@ class Bicomplex:
 
     def __div__(self, other: Any) -> Bicomplex:  # python 2
         """elementwise division"""
-        return self * other**-1  # np.exp(-np.log(other))
+        return self * other**-1.0
 
     __truediv__ = __div__  # python 3
 
