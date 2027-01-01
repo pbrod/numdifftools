@@ -182,6 +182,12 @@ class TestBicomplex:
         assert_array_equal(z3.z2, z1.z1 * z2.z2 + z1.z2 * z2.z1)
 
     @staticmethod
+    def test_pow_mixed_zero_and_regular():
+        result = Bicomplex([0, 2], 0) ** np.array([2, 3])
+        assert_allclose(result.z1, [0, 8])
+        assert_allclose(result.z2, [0, 0])
+
+    @staticmethod
     def test_pow():
         z1 = Bicomplex(1, 2)
         z2 = z1**2

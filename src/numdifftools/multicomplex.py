@@ -251,7 +251,13 @@ class Bicomplex:
         out = (self.log() * other).exp()
         non_invertible = np.abs(self.mod_c()) < 1e-15
         if non_invertible.any():
-            out[non_invertible] = self[non_invertible]._pow_singular(other)
+            if np.ndim(other) == 0:
+                out[non_invertible] = self[non_invertible]._pow_singular(other)
+            else:
+                mask = np.broadcast_to(non_invertible, out.shape)
+                base = Bicomplex(np.broadcast_to(self.z1, out.shape), np.broadcast_to(self.z2, out.shape))
+                powers = np.broadcast_to(other, out.shape)
+                out[mask] = base[mask]._pow_singular(powers[mask])
         return out
 
     def __rpow__(self, other: Any) -> Bicomplex:
